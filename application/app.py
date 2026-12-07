@@ -48,7 +48,13 @@ from modules.redis import (
 )
 from schemas.api import ChatReq, ChatResp, CreateSessionResp
 from schemas.rag_outputs import AnswerWithSources, format_docs_with_metadata
-from vectorstore.milvus_vectorstore import clear_vectorstore_cache, collection_exists, get_vectorstore
+from modules.retrieval_utils import retry_if_collection_released
+from vectorstore.milvus_vectorstore import (
+    clear_vectorstore_cache,
+    collection_exists,
+    get_vectorstore,
+    load_collection,
+)
 
 from dotenv import load_dotenv
 
@@ -486,8 +492,12 @@ def chat(req: ChatReq, profile: str = ""):
     # user question, then merge unique documents. This guards against a drifting
     # rewrite while keeping the more specific standalone results first.
     try:
-        retrieved_docs = _retrieve_context_documents(
-            retriever, [standalone_question, req.question]
+        # Reloads the collection and retries once if Milvus released it from memory.
+        retrieved_docs = retry_if_collection_released(
+            lambda: _retrieve_context_documents(retriever, [standalone_question, req.question]),
+            reload=lambda: load_collection(config, collection_name),
+            logger=logger,
+            log_extra={"session_id": req.session_id, "collection_name": collection_name},
         )
     except Exception:
         logger.exception("Failed to retrieve documents", extra={"session_id": req.session_id})

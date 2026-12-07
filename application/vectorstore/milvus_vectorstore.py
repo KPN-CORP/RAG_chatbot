@@ -121,6 +121,14 @@ def collection_exists(config, collection_name: str) -> bool:
         return False
 
 
+def load_collection(config, collection_name: str) -> None:
+    """Load a collection into Milvus memory (no-op if it is already loaded)."""
+
+    connections.connect(alias="default", host=config.milvus_host, port=str(config.milvus_port))
+    Collection(collection_name, using="default").load()
+    logger.info("Reloaded Milvus collection", extra={"collection": collection_name})
+
+
 def get_vectorstore(config, *, collection_name: Optional[str] = None) -> Milvus:
     """Initialise and return the Milvus vector store for the provided config."""
 
@@ -133,4 +141,9 @@ def get_vectorstore(config, *, collection_name: Optional[str] = None) -> Milvus:
     )
 
 
-__all__ = ["clear_vectorstore_cache", "get_vectorstore"]
+__all__ = [
+    "clear_vectorstore_cache",
+    "collection_exists",
+    "get_vectorstore",
+    "load_collection",
+]
