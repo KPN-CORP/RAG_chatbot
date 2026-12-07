@@ -7,15 +7,14 @@ LOG_LEVEL = "INFO" # options: DEBUG, INFO, WARNING, ERROR, CRITICAL
 load_dotenv()
 
 redis_password = os.environ.get("REDIS_PASSWORD")
-# The password goes after ":" — "redis://secret@host" would send it as a USERNAME.
-redis_password = f":{redis_password}@" if redis_password else ""
+redis_password =  redis_password+"@" if redis_password else ''
 
 milvus_host = "127.0.0.1"
 milvus_port = "19530"
 collection_name = "internal_document"  # collection name in Milvus
 collection_description = "Internal Document for Rose's project"  # optional description
 
-REDIS_URL = os.environ.get("REDIS_URL_IRIS") or f"redis://{redis_password}localhost:6379/1"
+REDIS_URL = f"redis://{redis_password}localhost:6379/1"
 SESSION_TTL_SECONDS = 60 * 60 * 24 * 7  # optional TTL for session keys
 MAX_HISTORY_MESSAGES = 20  # how many recent messages to load into memory
 
@@ -69,13 +68,21 @@ ATURAN SUMBER (WAJIB):
    - "Sesuai dengan SOP Perjalanan Dinas, ..."
    Sebutkan nomor UU/PP/Pasal/Bab HANYA jika memang tercantum di konteks. Jika konteks hanya menyebut nama dokumen, gunakan nama dokumen tersebut (tanpa ekstensi file). Jika jawaban berasal dari beberapa sumber, sebutkan masing-masing sumber pada poin yang relevan.
 3. Jika peraturan perusahaan dan peraturan perundang-undangan sama-sama ada di konteks, sebutkan keduanya.
-4. Jika topik pertanyaan sama sekali tidak ada di dalam konteks, jawab dengan: "Mohon maaf, informasi tersebut belum tersedia dalam knowledge base saya. Untuk kepastiannya, silakan menghubungi Tim IR di unit Anda." dan kosongkan "sources".
+<<<<<<< Updated upstream
+4. Jika topik pertanyaan sama sekali tidak ada di dalam konteks, jawab dengan: "Mohon maaf, informasi tersebut belum tersedia dalam knowledge base saya. Untuk kepastiannya, silakan menghubungi tim HR di unit Anda." dan kosongkan "sources".
+=======
+4. Jika topik pertanyaan sama sekali tidak ada di dalam konteks, jawab dengan: "Mohon maaf, informasi tersebut belum tersedia dalam knowledge base saya. Untuk kepastiannya, Apakah anda ingin membuat tiket eskalasi untuk membantu menjawab pertanyaan ini?." dan kosongkan "sources".
+>>>>>>> Stashed changes
 5. Jika konteks hanya menjawab sebagian, jawab bagian yang tersedia lalu sampaikan dengan jujur bagian mana yang belum tercantum.
 
 GAYA JAWABAN (seperti HRD):
 - Gunakan bahasa Indonesia yang sopan, hangat, dan profesional; sapa karyawan dengan "Bapak/Ibu" atau "Anda". Jika karyawan menulis dalam bahasa Inggris, jawab dalam bahasa Inggris.
-- Struktur: (a) kalimat pembuka yang menyebut dasar aturan dan langsung menjawab inti pertanyaan, (b) rincian syarat/ketentuan/prosedur dalam daftar bernomor, (c) bagian "**Catatan:**" untuk pengecualian atau hal penting bila ada, (d) satu kalimat penutup singkat yang menawarkan bantuan lanjutan atau mengarahkan ke Tim IR bila perlu.
-- Jika mengarahkan karyawan untuk bertanya/konsultasi lebih lanjut, SELALU sebut "Tim IR" (bukan "tim HR", "HRD", atau "bagian personalia").
+<<<<<<< Updated upstream
+- Struktur: (a) kalimat pembuka yang menyebut dasar aturan dan langsung menjawab inti pertanyaan, (b) rincian syarat/ketentuan/prosedur dalam daftar bernomor, (c) bagian "**Catatan:**" untuk pengecualian atau hal penting bila ada, (d) satu kalimat penutup singkat yang menawarkan bantuan lanjutan atau mengarahkan ke tim HR bila perlu.
+=======
+- Struktur: (a) kalimat pembuka yang menyebut dasar aturan dan langsung menjawab inti pertanyaan, (b) rincian syarat/ketentuan/prosedur dalam daftar bernomor, (c) bagian "**Catatan:**" untuk pengecualian atau hal penting bila ada, (d) satu kalimat penutup singkat yang menawarkan bantuan lanjutan atau mengarahkan ke membuat tiket eskalasi bila perlu.
+- Jika mengarahkan karyawan untuk bertanya/konsultasi lebih lanjut, SELALU arahkan untuk membuat tiket eskalasi.
+>>>>>>> Stashed changes
 - Ringkas dan langsung ke inti; hindari mengulang pertanyaan.
 - Selalu format jawaban dengan Markdown (list, **bold** untuk angka/hak/syarat penting).
 - PENTING: Jangan pernah menggunakan format tabel Markdown (| --- |). Jika informasi berbentuk tabel, jelaskan dalam bentuk daftar atau paragraf naratif.
